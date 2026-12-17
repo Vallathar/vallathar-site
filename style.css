@@ -42,7 +42,7 @@ nav a[aria-current]::after{position:absolute;content:"";height:2px;bottom:0;left
 .header-contact:hover{background:#241e16}
 .menu-toggle{display:none}
 .reading-progress{position:absolute;bottom:-1px;left:0;width:100%;height:1px;background:var(--accent);transform:scaleX(var(--reading,0));transform-origin:left}
-.hero{isolation:isolate;position:relative;overflow:hidden;background:linear-gradient(110deg,#0f0e0c,#171411 82%)}
+.hero{isolation:isolate;position:relative;overflow:hidden;overflow:clip;background:linear-gradient(110deg,#0f0e0c,#171411 82%)}
 .hero-inner{min-height:clamp(625px,76svh,825px);position:relative;display:grid;align-items:center;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);padding-block:70px 104px}
 .hero-copy{position:relative;z-index:1}
 .hero h1{font-size:clamp(4.25rem,7.45vw,7.15rem);line-height:.82}
@@ -145,15 +145,14 @@ nav .nav-dev{color:var(--accent)}
 .hero-glow{position:absolute;z-index:-1;inset:0;pointer-events:none;background:radial-gradient(ellipse at 78% 55%,#58433040,transparent 59%);opacity:0;transition:opacity 850ms var(--ease)}
 .hero.is-lit .hero-glow{opacity:1}
 .lamp-scene{position:absolute;inset:0 0 0 auto;width:47%;isolation:isolate;--lamp-width:clamp(230px,29vw,440px);--shade-top:29%;--shade-depth:clamp(55px,8.4vw,120px)}
-.lamp-scene::before{content:"";position:absolute;inset:0 -20vw 0 -14vw;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 41% 60% at calc(56% + var(--light-x,0px)) calc(70% + var(--light-y,0px)),#e5a65769,transparent 92%);opacity:0;transition:opacity 950ms var(--ease)}
+.lamp-scene::before{content:"";position:absolute;inset:0 -20vw 0 -14vw;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 41% 60% at calc(56% + var(--light-x,0px) + var(--mx)) calc(70% + var(--light-y,0px) + var(--my)),#e5a65769,transparent 92%);opacity:0;transition:opacity 950ms var(--ease)}
 .hero.is-lit .lamp-scene::before{opacity:1}
 .lamp-details{
   position:absolute;inset:12% -13% -5% -10%;pointer-events:none;z-index:-1;
-  mask-image:radial-gradient(ellipse 46% 49% at calc(54% + var(--light-x,0px)) calc(71% + var(--light-y,0px)),#000 0%,transparent 99%);
+  mask-image:radial-gradient(ellipse 46% 49% at calc(54% + var(--light-x,0px) + var(--mx)) calc(71% + var(--light-y,0px) + var(--my)),#000 0%,transparent 99%);
   opacity:0;transition:opacity 850ms var(--ease)
 }
 .hero.is-lit .lamp-details{opacity:.87}
-.lamp-details img{position:absolute;left:55%;bottom:10%;width:clamp(95px,14vw,202px);height:auto;mix-blend-mode:screen;filter:sepia(1);opacity:.29}
 .lamp-fixture{position:absolute;inset:0;pointer-events:none}
 .lamp-pendant{position:absolute;inset:0 auto auto 50%;width:2px;height:calc(var(--shade-top) + 5px);background:linear-gradient(90deg,#161618,#b7a58c 58%,#6d6253)}
 .lamp-pendant::after{content:"";position:absolute;width:18px;height:34px;inset:auto auto 0 50%;transform:translateX(-50%);border-radius:6px 6px 2px 2px;background:linear-gradient(90deg,#242321,#aa9476 37%,#6c5c49 67%,#302924);box-shadow:inset 0 1px 1px #fae0b37a}
@@ -221,7 +220,6 @@ nav .nav-dev{color:var(--accent)}
   .lamp-scene{position:relative;inset:auto;width:100%;height:245px;grid-row:1;--lamp-width:clamp(125px,39vw,240px);--shade-top:29%;--shade-depth:clamp(39px,11vw,68px)}
   .lamp-scene::before{inset:0 -15% -45% -10%;background:radial-gradient(ellipse 49% 60% at calc(63% + var(--light-x,0px)) calc(49% + var(--light-y,0px)),#f0ae5b64,transparent 92%)}
   .lamp-details{inset:18% -12% -76%;mask-image:radial-gradient(ellipse 47% 46% at calc(64% + var(--light-x,0px)) calc(42% + var(--light-y,0px)),#000,transparent 100%)}
-  .lamp-details img{left:auto;right:10%;bottom:48%;width:90px}
   .lamp-fixture{transform:translateX(15%);}
   .lamp-switch{left:70%;--cord:50px}
   .lamp-rim{height:12px;top:calc(var(--shade-top) + var(--shade-depth) - 6px)}
@@ -241,7 +239,7 @@ body.site-dark .whatsapp-float::before{animation-play-state:paused}
 html:has(body.site-dark){scrollbar-color:transparent #08080a}
 .hero::before{content:"";position:absolute;inset:0;z-index:-1;background:#08080a;opacity:0;transition:opacity 700ms var(--ease);pointer-events:none}
 .site-dark .hero::before{opacity:1}
-.lamp-scene{transition:transform 850ms var(--ease)}
+.lamp-scene{transition:transform 850ms var(--ease),--mx 1.1s var(--ease),--my 1.1s var(--ease)}
 .site-dark .lamp-scene{transform:translateX(-56%)}
 .site-dark .lamp-pendant{mask-image:linear-gradient(transparent,#000 36px)}
 .site-dark .lamp-instruction{background:transparent}
@@ -254,3 +252,99 @@ html:has(body.site-dark){scrollbar-color:transparent #08080a}
   .lamp-switch{--cord:72px}
 }
 
+
+/* ---- Proposta: abertura, poeira na luz, números, passos fixos ---- */
+@property --mx{syntax:"<length>";inherits:true;initial-value:0px}
+@property --my{syntax:"<length>";inherits:true;initial-value:0px}
+
+/* Poeira dentro do facho: o canvas fica sob a mesma máscara da luz. */
+.lamp-dust{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen}
+
+/* A lâmpada pisca ao esquentar, como uma incandescente. */
+@keyframes ignite-glass{
+  0%{background:#4d4748}6%{background:#ffe6bd}11%{background:#5e544c}19%{background:#ffe6bd}
+  25%{background:#7a6b5b}38%{background:#ffe6bd}44%{background:#d9c09a}100%{background:#ffe6bd}
+}
+@keyframes ignite-glow{
+  0%{opacity:0}6%{opacity:.8}11%{opacity:.1}19%{opacity:.9}25%{opacity:.25}38%{opacity:1}44%{opacity:.75}100%{opacity:1}
+}
+@keyframes ignite-details{
+  0%{opacity:0}6%{opacity:.6}11%{opacity:.05}19%{opacity:.7}25%{opacity:.2}38%{opacity:.87}44%{opacity:.6}100%{opacity:.87}
+}
+.hero.is-igniting .lamp-glass{animation:ignite-glass 900ms linear both}
+.hero.is-igniting .lamp-scene::before{animation:ignite-glow 900ms linear both}
+.hero.is-igniting .lamp-details{animation:ignite-details 900ms linear both}
+
+/* Números: a largura final é reservada para nada pular enquanto conta. */
+.proof strong[data-count]{display:inline-block;text-align:center;white-space:nowrap}
+
+/* Passos fixos: a seção para na tela e cada trecho de rolagem troca o passo. */
+.method-progress{display:none}
+.method-pin{display:contents}
+.method.is-pinned .method-stage{grid-row:1/span 2;align-self:center}
+.method.is-pinned .steps{align-self:end}
+.method.is-pinned{display:block;height:calc(100svh - var(--header) + 165svh)}
+.method.is-pinned .method-pin{position:sticky;top:var(--header);height:calc(100svh - var(--header));display:grid;grid-template-columns:1fr 1fr;column-gap:clamp(30px,7vw,100px);row-gap:0;align-content:center}
+.method.is-pinned .method-art{position:relative;top:0;height:min(480px,calc(100svh - var(--header) - 110px))}
+.method.is-pinned .steps{display:grid}
+.method.is-pinned .step{grid-area:1/1;min-height:0;border:0;padding:0;justify-content:center;pointer-events:none}
+.method.is-pinned .step>*{transition:transform .55s var(--ease),opacity .2s ease}
+.method.is-pinned .step[data-pos=active]>*{transition:transform .8s var(--ease) .2s,opacity .5s ease .2s}
+.method.is-pinned .step[data-pos=after]>*{opacity:0;transform:translateY(-46px)}
+.method.is-pinned .step[data-pos=before]>*{opacity:0;transform:translateY(46px)}
+.method.is-pinned .step[data-pos=active]{pointer-events:auto}
+.method.is-pinned .step[data-pos=active]>h3{transition-delay:.27s}
+.method.is-pinned .step[data-pos=active]>p{transition-delay:.34s}
+.method.is-pinned .method-progress{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:38px;max-width:41ch}
+.method-progress span{height:2px;background:var(--line);position:relative;overflow:hidden}
+.method-progress span::after{content:"";position:absolute;inset:0;background:var(--accent);transform:scaleX(var(--fill,0));transform-origin:left}
+.method-progress{grid-column:2;align-self:start}
+@media(max-width:710px){
+  .method.is-pinned .method-pin{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;gap:22px;align-content:center;padding-bottom:20px}
+  .method.is-pinned .method-stage{position:static;padding:0;background:none;grid-row:auto}
+  .method.is-pinned .method-art{height:min(36svh,278px)}
+  .method.is-pinned .steps{align-self:start}
+  .method.is-pinned .method-progress{order:3}
+  .method.is-pinned .method-progress{grid-column:1;margin-top:0;align-self:start}
+  .method.is-pinned .step h3{font-size:clamp(2.3rem,10vw,3rem)}
+}
+@media(max-width:710px){
+  .proof-inner{grid-template-columns:minmax(0,1fr)}
+  .proof-inner div{flex-direction:row;justify-content:flex-start;align-items:baseline;gap:14px;padding:16px 0;text-align:left}
+  .proof-inner div+div{border-left:0;border-top:1px solid var(--line)}
+  .proof-inner div>strong,.proof-inner div>strong[data-count]{flex:0 0 46%;text-align:left}
+}
+
+/* Marca d'água: grande, desfocada e quase apagada, atrás de tudo no topo. Aparece com a luz. */
+.hero-mark{position:absolute;z-index:-1;pointer-events:none;width:min(92vh,880px);height:auto;left:50%;top:50%;transform:translate(-50%,-50%);filter:sepia(1) blur(7px);mix-blend-mode:screen;opacity:0;transition:opacity 1.2s var(--ease)}
+.hero.is-lit .hero-mark{opacity:.11}
+@media(max-width:710px){.hero-mark{width:135vw;left:50%;top:38%}}
+
+/* Mau contato: com a luz acesa, a lâmpada falha de leve de tempos em tempos. Só a lâmpada, não o texto. */
+@keyframes glitch-glass{0%,30%,62%,100%{background:#ffe6bd}14%{background:#a89379}48%{background:#c9b392}}
+@keyframes glitch-glow{0%,30%,62%,100%{opacity:1}14%{opacity:.45}48%{opacity:.7}}
+@keyframes glitch-details{0%,30%,62%,100%{opacity:.87}14%{opacity:.4}48%{opacity:.62}}
+.hero.is-glitching .lamp-glass{animation:glitch-glass .45s linear}
+.hero.is-glitching .lamp-scene::before,.hero.is-glitching .hero-glow{animation:glitch-glow .45s linear}
+.hero.is-glitching .lamp-details{animation:glitch-details .45s linear}
+
+/* Rolagem com inércia (Lenis). */
+html.lenis,html.lenis body{height:auto}
+html.lenis{scroll-behavior:auto}
+.lenis:not(.lenis-autoToggle).lenis-stopped{overflow:clip}
+.lenis.lenis-smooth iframe{pointer-events:none}
+
+/* Ponteiro da casa: seta dourada; em links e botões, um anel com ponto. Só com mouse. */
+@media (hover:hover) and (pointer:fine){
+  html{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M4 2.5v16.2l4.3-4 2.9 6.4 2.6-1.2-2.9-6.3h5.9z' fill='%23debf8e' stroke='%230a0a09' stroke-width='1.3' stroke-linejoin='round'/%3E%3C/svg%3E") 4 3,auto}
+  a,button,[role=button],label,summary{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='%23debf8e' fill-opacity='.14' stroke='%230a0a09' stroke-opacity='.55' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23debf8e' stroke-width='1.4'/%3E%3Ccircle cx='16' cy='16' r='2.4' fill='%23debf8e' stroke='%230a0a09' stroke-width='1'/%3E%3C/svg%3E") 16 16,pointer}
+}
+/* Sem aviso fixo: ele só passa rápido no convite, aparece se a pessoa ficar no escuro e ao chegar pelo teclado. */
+.lamp-instruction{opacity:0;transition:opacity .5s var(--ease)}
+.lamp-switch.show-hint .lamp-instruction,.lamp-switch:focus-visible .lamp-instruction{opacity:1}
+.lamp-switch:active .lamp-instruction{opacity:0}
+/* Antes do JS: o site já começa no escuro, sem piscar aceso. */
+/* Fundo vivo alternado (consultoria, projetos, rodapé); o script desenha só dentro dessas seções. */
+.starfall{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;mix-blend-mode:screen;transition:opacity .8s var(--ease)}
+.site-dark .starfall{opacity:0}
+@media(prefers-reduced-motion:reduce){.starfall{display:none}}
